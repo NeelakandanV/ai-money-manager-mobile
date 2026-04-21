@@ -1,20 +1,49 @@
+import React, { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import DashboardScreen from './screens/DashboardScreen';
+import LoginScreen from './screens/LoginScreen';
+import SignupScreen from './screens/SignupScreen';
 
 export default function App() {
+  const [currentScreen, setCurrentScreen] = useState('login');
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  // Simple navigation handler
+  const navigateTo = (screen) => setCurrentScreen(screen);
+
+  const handleLogin = (userData) => {
+    setUser(userData);
+    setIsLoggedIn(true);
+    navigateTo('dashboard');
+  };
+
+  const handleSignup = (userData) => {
+    handleLogin(userData);
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setIsLoggedIn(false);
+    navigateTo('login');
+  };
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <StatusBar style="light" />
+      {currentScreen === 'login' && (
+        <LoginScreen 
+          onLogin={handleLogin} 
+          onNavigateToSignup={() => navigateTo('signup')} 
+        />
+      )}
+      {currentScreen === 'signup' && (
+        <SignupScreen 
+          onSignup={handleSignup} 
+          onNavigateToLogin={() => navigateTo('login')} 
+        />
+      )}
+      {currentScreen === 'dashboard' && <DashboardScreen user={user} onLogout={handleLogout} />}
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
